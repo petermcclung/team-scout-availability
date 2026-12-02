@@ -2,15 +2,15 @@
   "measuredSince": "2026-10-13",
   "firstSampleAt": "2026-10-13T14:54:00.000Z",
   "countedFrom": "2026-10-15T05:00:00Z",
-  "generatedAt": "2026-12-02T20:50:03.945Z",
+  "generatedAt": "2026-12-02T21:00:04.656Z",
   "definition": "A minute is unavailable when the sign-in page, the admin workspace, a public registration form, an organization's public site, the app's server functions or the data service fails twice, 15 seconds apart, within that minute. Availability = minutes up / minutes measured, leaving out minutes inside planned maintenance declared in data/maintenance.json. Months are Central time.",
   "thisMonth": {
     "month": "2026-12",
     "fullMonthMeasured": false,
-    "measuredMinutes": 2331,
+    "measuredMinutes": 2341,
     "unavailableMinutes": 7,
     "maintenanceMinutes": 0,
-    "availabilityPercent": 99.69,
+    "availabilityPercent": 99.7,
     "coveragePercent": 100
   },
   "lastMonth": {
