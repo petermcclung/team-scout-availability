@@ -353,6 +353,8 @@ export function buildSummary(dayDocs, now, firstSampleIso, countedFromIso = COUN
       coveragePercent: w.windowMinutes ? Math.min(100, Math.floor((row.measuredMinutes / w.windowMinutes) * 1000) / 10) : null,
     };
   };
+  const total = { measuredMinutes: 0, unavailableMinutes: 0, maintenanceMinutes: 0 };
+  for (const row of Object.values(months)) for (const k of Object.keys(total)) total[k] += row[k] || 0;
   return {
     measuredSince: MEASURED_SINCE,
     firstSampleAt: firstSampleIso,
@@ -362,10 +364,14 @@ export function buildSummary(dayDocs, now, firstSampleIso, countedFromIso = COUN
       "A minute is unavailable when the sign-in page, the admin workspace, a public registration form, an organization's public site, the app's server functions or the data service fails twice, 15 seconds apart, within that minute. Availability = minutes up / minutes measured, leaving out minutes inside planned maintenance declared in data/maintenance.json. Months are Central time.",
     thisMonth: describe(thisKey),
     lastMonth: describe(lastKey),
+    // Every month on the record, oldest first, and all of it together.
+    months: Object.keys(months).sort().map(describe),
+    sinceStart: { measuredMinutes: total.measuredMinutes, unavailableMinutes: total.unavailableMinutes, maintenanceMinutes: total.maintenanceMinutes, availabilityPercent: availabilityPercent(total) },
   };
 }
 
-function recentDayDocs(now, days = 70) {
+// 800 days: every month since the monitor began stays on the page (77 days read in well under a second, Dec 30 2026).
+function recentDayDocs(now, days = 800) {
   const docs = [];
   for (let i = days; i >= 0; i--) {
     const d = new Date(now.getTime() - i * 86400_000).toISOString().slice(0, 10);

@@ -74,6 +74,8 @@
   .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
   .components { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .months { margin: 8px 0 10px; } .months div { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .months dt { font-weight: 600; } .months dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; } .months dd + dd { grid-column: 1 / -1; font-weight: 400; font-size: 13px; color: var(--ink-2); }
   .foot { font-size: 13px; color: var(--ink-3); margin: 10px 2px 0; }
   ul.events { list-style: none; margin: 8px 0 0; padding: 0; }
   ul.events li { border-top: 1px solid var(--line); padding: 14px 0; }
@@ -142,6 +144,14 @@
       <div class="components" id="components"></div>
     </div>
     <p class="foot" id="coverage-note"></p>
+  </section>
+
+  <section id="months-section" hidden>
+    <div class="card">
+      <h2>Every month so far</h2>
+      <dl class="months" id="months"></dl>
+      <p class="small" id="months-note"></p>
+    </div>
   </section>
 
   <section>
@@ -458,6 +468,23 @@
     // Coverage footnote.
     if (tm && tm.coveragePercent != null) {
       document.getElementById("coverage-note").textContent = nb("Measured " + tm.coveragePercent + "% of " + monthShort + "'s minutes since " + noYear(countedFrom) + ". The monitor runs on GitHub's schedule, which sometimes starts a run a few minutes late; a minute no run reached is left out, never counted as up.");
+    }
+
+    // Every month on the record.
+    if (summary.months && summary.months.length && summary.sinceStart) {
+      var list = document.getElementById("months");
+      var nameOf = function (key) { return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(key + "-15T12:00:00Z")); };
+      var addRow = function (name, r) {
+        var d = el("div");
+        d.appendChild(el("dt", null, name));
+        d.appendChild(el("dd", null, r.availabilityPercent != null ? r.availabilityPercent + "%" : "Not measured"));
+        d.appendChild(el("dd", null, r.unavailableMinutes ? duration(r.unavailableMinutes) + " down, of " + fmtInt(r.measuredMinutes) + " minutes measured" : "No minute down, of " + fmtInt(r.measuredMinutes) + " measured"));
+        list.appendChild(d);
+      };
+      summary.months.slice().reverse().forEach(function (m) { addRow(nameOf(m.month) + (m.month === tm.month ? ", so far" : m.fullMonthMeasured ? "" : ", from October 15"), m); });
+      addRow("All of it, since " + noYear(countedFrom), summary.sinceStart);
+      document.getElementById("months-note").textContent = "The monitor started counting on " + noYear(countedFrom) + ", 2026.";
+      document.getElementById("months-section").hidden = false;
     }
 
     // Day strips.

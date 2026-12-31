@@ -61,6 +61,15 @@ test("summary reports this month so far and no last month before November", () =
   assert.equal(s.lastMonth, null);
 });
 
+test("every month on the record is listed, oldest first, with the total", () => {
+  const docs = [day("2026-10-20", [...allUp(600), ...allUp(601)]), day("2026-12-02", [...allUp(600)])];
+  const s = buildSummary(docs, new Date("2026-12-03T12:00:00Z"), "2026-10-20T10:00:00Z", null);
+  assert.deepEqual(s.months.map((m) => m.month), ["2026-10", "2026-12"]);
+  assert.equal(s.months.reduce((n, m) => n + m.measuredMinutes, 0), s.sinceStart.measuredMinutes);
+  assert.equal(s.sinceStart.availabilityPercent, 100);
+  assert.equal(s.lastMonth, null);
+});
+
 test("coverage counts the minute measuring began and never exceeds 100", () => {
   const docs = [day("2026-10-13", [...allUp(894), ...allUp(895), ...allUp(896), ...allUp(897), ...allUp(898)])];
   const s = buildSummary(docs, new Date("2026-10-13T14:58:02Z"), "2026-10-13T14:54:00Z", null);
